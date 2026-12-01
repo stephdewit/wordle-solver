@@ -1,0 +1,18 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": ["config:recommended", ":semanticCommits", "docker:pinDigests"],
+	"packageRules": [
+		{
+			"description": "Keep the Go version in sync across go.mod, the builder image and CI",
+			"matchDepNames": ["go", "golang"],
+			"groupName": "Go"
+		},
+		{
+			"description": "Keep the go directive at major.minor and update it like a plain version, not a satisfied minimum",
+			"matchManagers": ["gomod"],
+			"matchDepTypes": ["golang"],
+			"extractVersion": "^(?<version>\\d+\\.\\d+)",
+			"versioning": "loose"
+		}
+	]
+}

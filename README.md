@@ -108,6 +108,24 @@ PORT=3000 ./wordle-solver-api -cors
 | `p` | Top 10 probe words |
 | `t` | Total number of remaining candidates |
 
+### `GET /suggestions/info`
+
+#### Response
+
+```json
+{
+  "version": "0.5.0",
+  "length": 5,
+  "words": 4591
+}
+```
+
+| Field | Description |
+| ----- | ----------- |
+| `version` | API build version (`dev` for untagged builds) |
+| `length` | Word length |
+| `words` | Number of words loaded from the word list |
+
 ## Web UI
 
 Open `ui/index.html` in a browser while the API is running with `-cors`:

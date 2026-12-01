@@ -20,7 +20,7 @@ $(exe): $(sources-cli)
 	go build -o $(exe) ./cli
 
 $(exe-api): $(sources-api)
-	go build -o $(exe-api) ./api
+	go build -ldflags "-X main.version=$(or $(VERSION),dev)" -o $(exe-api) ./api
 
 clean:
 	rm -vf cover.*
@@ -52,6 +52,7 @@ uninstall:
 
 build-api-image: check-version
 	docker build . \
+		--build-arg VERSION=$(VERSION) \
 		-t $(namespace)/$(image-api):$(VERSION) \
 		-t $(namespace)/$(image-api):latest
 

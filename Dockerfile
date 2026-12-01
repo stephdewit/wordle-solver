@@ -1,9 +1,10 @@
 FROM golang:1.25-alpine AS builder
+ARG VERSION=dev
 WORKDIR /src
 COPY go.mod .
 COPY solver/ solver/
 COPY api/ api/
-RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /wordle-solver-api ./api
+RUN CGO_ENABLED=0 go build -ldflags="-s -w -X main.version=${VERSION}" -o /wordle-solver-api ./api
 
 FROM alpine:3.21
 ENV WORDLIST=/usr/share/dict/american-english

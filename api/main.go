@@ -13,9 +13,13 @@ const length = 5
 
 var cachedWords []solver.Word
 
+var version = "dev"
+
 func main() {
 	enableCORS := flag.Bool("cors", false, "enable CORS middleware")
 	flag.Parse()
+
+	log.Printf("wordle-solver-api %s", version)
 
 	var err error
 	cachedWords, err = solver.LoadWords(length, false)
@@ -29,12 +33,13 @@ func main() {
 		port = "8080"
 	}
 
-	handler := http.HandlerFunc(handleSuggest)
+	suggestHandler, infoHandler := handleSuggest, handleInfo
 	if *enableCORS {
-		handler = cors(handleSuggest)
+		suggestHandler, infoHandler = cors(handleSuggest), cors(handleInfo)
 		log.Println("CORS enabled")
 	}
-	http.Handle("/suggestions", handler)
+	http.HandleFunc("/suggestions", suggestHandler)
+	http.HandleFunc("/suggestions/info", infoHandler)
 
 	addr := ":" + port
 	log.Printf("listening on %s", addr)

@@ -55,3 +55,17 @@ func handleSuggest(w http.ResponseWriter, r *http.Request) {
 		Total:       len(candidates),
 	})
 }
+
+func handleInfo(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(InfoResponse{
+		Version: version,
+		Length:  length,
+		Words:   len(cachedWords),
+	})
+}

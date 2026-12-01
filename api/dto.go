@@ -43,3 +43,9 @@ type SuggestResponse struct {
 	Probes      []string `json:"p"`
 	Total       int      `json:"t"`
 }
+
+type InfoResponse struct {
+	Version string `json:"version"`
+	Length  int    `json:"length"`
+	Words   int    `json:"words"`
+}

@@ -12,7 +12,7 @@ namespace = stephdewit
 image-api = $(exe)
 image-ui  = $(exe)-ui
 
-.PHONY: all clean clobber run test install install-strip uninstall build-api-image build-ui-image push-api push-ui check-version
+.PHONY: all clean clobber run test test-integration install install-strip uninstall build-api-image build-ui-image push-api push-ui check-version
 
 all: $(exe) $(exe-api)
 
@@ -38,6 +38,9 @@ cover.html: cover.out
 	go tool cover -html=cover.out -o cover.html
 
 test: cover.html
+
+test-integration:
+	go test -tags integration -count=1 -v ./api
 
 $(dest): $(exe)
 	$(INSTALL) -vD $(exe) $(dest)

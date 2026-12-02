@@ -7,7 +7,25 @@ import (
 	"github.com/stephdewit/wordle-solver/solver"
 )
 
-func handleSuggest(w http.ResponseWriter, r *http.Request) {
+type server struct {
+	words []solver.Word
+}
+
+func newHandler(words []solver.Word, enableCORS bool) http.Handler {
+	s := &server{words: words}
+
+	suggest, info := s.handleSuggest, s.handleInfo
+	if enableCORS {
+		suggest, info = cors(suggest), cors(info)
+	}
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/suggestions", suggest)
+	mux.HandleFunc("/suggestions/info", info)
+	return mux
+}
+
+func (s *server) handleSuggest(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -26,7 +44,7 @@ func handleSuggest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	candidates := cachedWords
+	candidates := s.words
 	guessedWords := make([]string, len(req.Guesses))
 	for i, g := range req.Guesses {
 		candidates = solver.FilterWords(candidates, g.Word, g.Result)
@@ -42,7 +60,7 @@ func handleSuggest(w http.ResponseWriter, r *http.Request) {
 		suggestions = append(suggestions, word.Value)
 	}
 
-	probeWords := solver.BestProbes(candidates, cachedWords, guessedWords)
+	probeWords := solver.BestProbes(candidates, s.words, guessedWords)
 	probes := make([]string, len(probeWords))
 	for i, word := range probeWords {
 		probes[i] = word.Value
@@ -56,7 +74,7 @@ func handleSuggest(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func handleInfo(w http.ResponseWriter, r *http.Request) {
+func (s *server) handleInfo(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -66,6 +84,6 @@ func handleInfo(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(InfoResponse{
 		Version: version,
 		Length:  length,
-		Words:   len(cachedWords),
+		Words:   len(s.words),
 	})
 }

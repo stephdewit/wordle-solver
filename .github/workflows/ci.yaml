@@ -1,5 +1,19 @@
 name: Continuous Integration
+# Every branch, Renovate's included: Renovate only automerges a branch once CI
+# succeeds on it. On main, a change to what goes into the images releases them:
+# the version comes from the commits since the last tag (scripts/next-version.sh),
+# and the tag is pushed once the images are.
 on: push
+
+permissions:
+  contents: read
+
+# Runs on main queue up rather than cancel each other, so a release is never
+# cut off between pushing the images and pushing the tag.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   build:
     name: Build and test
@@ -18,3 +32,82 @@ jobs:
         run: make test
       - name: Integration test
         run: make test-integration
+
+  version:
+    name: Next version
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.next.outputs.release }}
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Next version
+        id: next
+        run: scripts/next-version.sh Dockerfile go.mod solver api ui
+
+  release:
+    name: Release ${{ needs.version.outputs.version }}
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - image: wordle-solver
+            context: .
+            title: Wordle Solver API
+          - image: wordle-solver-ui
+            context: ui
+            title: Wordle Solver UI
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: stephdewit/${{ matrix.image }}
+          flavor: latest=true
+          tags: |
+            type=semver,pattern={{version}},value=v${{ needs.version.outputs.version }}
+            type=semver,pattern={{major}}.{{minor}},value=v${{ needs.version.outputs.version }}
+            type=semver,pattern={{major}},value=v${{ needs.version.outputs.version }},enable=${{ !startsWith(needs.version.outputs.version, '0.') }}
+          labels: |
+            org.opencontainers.image.title=${{ matrix.title }}
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          push: true
+          build-args: VERSION=${{ needs.version.outputs.version }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  tag:
+    name: Tag v${{ needs.version.outputs.version }}
+    needs: [version, release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Tag and push
+        env:
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898283+github-actions[bot]@users.noreply.github.com
+        run: scripts/tag-release.sh "${{ needs.version.outputs.version }}"

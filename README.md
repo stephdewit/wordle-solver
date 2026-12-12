@@ -126,6 +126,23 @@ PORT=3000 ./wordle-solver-api -cors
 | `length` | Word length |
 | `words` | Number of words loaded from the word list |
 
+## Releases
+
+CI (`.github/workflows/ci.yaml`) builds and tests every push. On `main`, when
+`Dockerfile`, `go.mod`, `solver/`, `api/` or `ui/` changed since the last tag,
+it also releases: it publishes `stephdewit/wordle-solver` (the API) and
+`stephdewit/wordle-solver-ui` to Docker Hub, then pushes the matching `vX.Y.Z`
+git tag. Renovate's updates release that way too.
+
+`scripts/next-version.sh` reads the Conventional Commits since the last tag: a
+breaking change bumps the major version (the minor while at 0.x), `feat` the
+minor, anything else the patch. Images are tagged `X.Y.Z`, `X.Y` (and `X` from
+1.0) and `latest`, and the API reports `X.Y.Z` as its `version`.
+
+Publishing needs a `DOCKERHUB_USERNAME` variable and a `DOCKERHUB_TOKEN`
+secret (a Docker Hub access token with write access) on the repository. The
+`build-*-image` and `push-*` make targets remain as a manual fallback.
+
 ## Web UI
 
 Open `ui/index.html` in a browser while the API is running with `-cors`:

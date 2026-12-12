@@ -108,6 +108,14 @@ jobs:
           fetch-depth: 0
       - name: Tag and push
         env:
-          GIT_COMMITTER_NAME: github-actions[bot]
-          GIT_COMMITTER_EMAIL: 41898283+github-actions[bot]@users.noreply.github.com
-        run: scripts/tag-release.sh "${{ needs.version.outputs.version }}"
+          GIT_COMMITTER_NAME: 28solutions-bot
+          GIT_COMMITTER_EMAIL: git-bot@28.solutions
+          SIGNING_KEY: ${{ secrets.RELEASE_SSH_KEY }}
+        # Signs the tag with the SSH key of 28solutions-bot, which holds its public key.
+        run: |
+          key=$(mktemp)
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          git config gpg.format ssh
+          git config user.signingkey "$key"
+          git config tag.gpgSign true
+          scripts/tag-release.sh "${{ needs.version.outputs.version }}"

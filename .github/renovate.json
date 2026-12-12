@@ -13,6 +13,12 @@
 			"matchDepTypes": ["golang"],
 			"extractVersion": "^(?<version>\\d+\\.\\d+)",
 			"versioning": "loose"
+		},
+		{
+			"description": "Bump Go minor or major on purpose: wait for approval in the Dependency Dashboard. Patches stay automatic.",
+			"matchDepNames": ["go", "golang"],
+			"matchUpdateTypes": ["major", "minor"],
+			"dependencyDashboardApproval": true
 		}
 	]
 }

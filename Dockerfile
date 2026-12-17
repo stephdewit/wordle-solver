@@ -6,7 +6,7 @@ COPY solver/ solver/
 COPY api/ api/
 RUN CGO_ENABLED=0 go build -ldflags="-s -w -X main.version=${VERSION}" -o /wordle-solver-api ./api
 
-FROM alpine:3.25@sha256:5cae533270ab7301a6d13ec3c452b0c9e5b5072dd042cd66a03b3d870b7ee0f1
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 ENV WORDLIST=/usr/share/dict/american-english
 RUN apk add --no-cache words
 COPY --from=builder /wordle-solver-api /wordle-solver-api

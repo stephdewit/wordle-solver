@@ -3,8 +3,9 @@
 	"extends": ["config:recommended", ":semanticCommits", "docker:pinDigests"],
 	"packageRules": [
 		{
-			"description": "Keep the Go version in sync across go.mod, the builder image and CI",
+			"description": "Keep the Go version in sync across go.mod, the builder image and CI. Patches and digests stay in the shared non-major group, so they automerge in the same branch as the rest.",
 			"matchDepNames": ["go", "golang"],
+			"matchUpdateTypes": ["major", "minor"],
 			"groupName": "Go"
 		},
 		{

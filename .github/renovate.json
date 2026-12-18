@@ -1,6 +1,6 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"extends": ["config:recommended", ":semanticCommits", "docker:pinDigests"],
+	"extends": ["config:recommended", ":semanticCommits", "docker:pinDigests", "helpers:pinGitHubActionDigests"],
 	"packageRules": [
 		{
 			"description": "Keep the Go version in sync across go.mod, the builder image and CI. Patches and digests stay in the shared non-major group, so they automerge in the same branch as the rest.",
